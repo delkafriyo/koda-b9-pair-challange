@@ -1,4 +1,4 @@
-const getUrl = async () => {
+const getPokemon = async () => {
   try {
     const response = await fetch("https://pokeapi.co/api/v2/pokemon?limit=10");
 
@@ -7,42 +7,29 @@ const getUrl = async () => {
     }
 
     const { results } = await response.json();
-    const urls = results.map((result) => result.url);
 
-    return urls;
-  } catch (error) {
-    console.log(error);
-  }
-};
+    const resultPromise = results.map(async ({ url }) => {
+      const response = await fetch(url);
 
-const getPokemonDetails = async () => {
-  const urls = await getUrl();
-
-  try {
-    const responses = await Promise.all(urls.map((url) => fetch(url)));
-
-    responses.map((response) => {
       if (!response.ok) {
-        throw "Error get details...";
+        throw "Error get data";
       }
-    });
 
-    const datas = await Promise.all(
-      responses.map((response) => response.json()),
-    );
+      const datas = await response.json();
 
-    const results = datas.map((data) => {
       return {
-        name: data.name,
-        abilities: data.abilities.map(({ ability }) => ability.name),
+        name: datas.name,
+        abilities: datas.abilities.map(({ ability }) => ability.name),
       };
     });
 
-    console.log(results);
-    return results;
+    const result = await Promise.all(resultPromise);
+
+    console.log(result);
+    return result;
   } catch (error) {
     console.log(error);
   }
 };
 
-getPokemonDetails();
+getPokemon();
